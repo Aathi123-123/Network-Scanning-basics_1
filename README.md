@@ -43,7 +43,7 @@ The targets scanned were inside an authorized, self-contained local virtual lab 
 
 ```mermaid
 graph TD
-    subgraph VMware Workstation Host-Only Subnet (192.168.153.0/24)
+    subgraph "VMware Workstation Host-Only Subnet (192.168.153.0/24)"
         A[Attacker: Kali Linux<br>IP: 192.168.153.133] <--> |Internal Virtual Switch VMnet1| B(Target: Metasploitable 2<br>IP: 192.168.153.129)
     end
     C[Host System / Internet] -.->|Isolated - Traffic Blocked| B
