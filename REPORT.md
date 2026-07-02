@@ -157,6 +157,8 @@ To guarantee isolation, a custom virtual network switch was utilized:
     ```
     Confirming successful echo replies with low latency (under 1ms) and 0% packet loss.
 
+![Connectivity Verification Ping](screenshots/01_ping.png)
+
 ---
 
 ## 4. Methodology & Scanning Lifecycle
@@ -200,11 +202,15 @@ This section documents the execution details, mechanics, and results for each st
     The host discovery scan (ping sweep) is used to verify which IP addresses are online without spending time port scanning them. Because this scan is local, Nmap uses ARP requests rather than ICMP echo requests. ARP queries are faster and cannot be blocked by host firewalls within the local Ethernet collision domain.
 
 #### Screenshot Proof
-<<Insert host discovery screenshot>>
+![Host Discovery Sweep](screenshots/02_host_discovery.png)
 
 #### Raw Scan Output
 ```text
-<<Insert Nmap output>>
+# Nmap 7.99 scan initiated Wed Jul  1 22:44:55 2026 as: /usr/lib/nmap/nmap --privileged -sn -oN scans/host_discovery.txt 192.168.153.129
+Nmap scan report for 192.168.153.129
+Host is up (0.0022s latency).
+MAC Address: 00:0C:29:25:CE:4A (VMware)
+# Nmap done at Wed Jul  1 22:44:59 2026 -- 1 IP address (1 host up) scanned in 4.65 seconds
 ```
 
 *   **Scan Diagnostics:**
@@ -222,11 +228,41 @@ This section documents the execution details, mechanics, and results for each st
     This command performs a TCP SYN Stealth scan. Instead of establishing a full three-way TCP handshake, Nmap sends a SYN packet, waits for a response (SYN-ACK or RST), and then immediately sends a RST packet to abort the connection. This prevents applications from logging a completed connection.
 
 #### Screenshot Proof
-<<Insert basic TCP port scan screenshot>>
+![Basic TCP Port Scan](screenshots/03_basic_scan.png)
 
 #### Raw Scan Output
 ```text
-<<Insert Nmap output>>
+# Nmap 7.99 scan initiated Wed Jul  1 22:47:09 2026 as: /usr/lib/nmap/nmap --privileged -oN scans/basic_scan.txt 192.168.153.129
+Nmap scan report for 192.168.153.129
+Host is up (0.0013s latency).
+Not shown: 977 closed tcp ports (reset)
+PORT     STATE SERVICE
+21/tcp   open  ftp
+22/tcp   open  ssh
+23/tcp   open  telnet
+25/tcp   open  smtp
+53/tcp   open  domain
+80/tcp   open  http
+111/tcp  open  rpcbind
+139/tcp  open  netbios-ssn
+445/tcp  open  microsoft-ds
+512/tcp  open  exec
+513/tcp  open  login
+514/tcp  open  shell
+1099/tcp open  rmiregistry
+1524/tcp open  ingreslock
+2049/tcp open  nfs
+2121/tcp open  ccproxy-ftp
+3306/tcp open  mysql
+5432/tcp open  postgresql
+5900/tcp open  vnc
+6000/tcp open  X11
+6667/tcp open  irc
+8009/tcp open  ajp13
+8180/tcp open  unknown
+MAC Address: 00:0C:29:25:CE:4A (VMware)
+
+# Nmap done at Wed Jul  1 22:47:14 2026 -- 1 IP address (1 host up) scanned in 4.90 seconds
 ```
 
 *   **Scan Diagnostics:**
@@ -244,11 +280,43 @@ This section documents the execution details, mechanics, and results for each st
     Version detection queries open ports using probes defined in the Nmap database. It reads application banners and analyzes responses to identify specific software vendors and version numbers (e.g., vsftpd 2.3.4, Apache httpd 2.2.8). The `-T4` flag speeds up the scan by setting an aggressive timing template.
 
 #### Screenshot Proof
-<<Insert service version detection screenshot>>
+![Service Version Detection](screenshots/04_service_scan.png)
 
 #### Raw Scan Output
 ```text
-<<Insert Nmap output>>
+# Nmap 7.99 scan initiated Wed Jul  1 22:52:07 2026 as: /usr/lib/nmap/nmap --privileged -sV -oN scans/service_scan.txt 192.168.153.129
+Nmap scan report for 192.168.153.129
+Host is up (0.0020s latency).
+Not shown: 977 closed tcp ports (reset)
+PORT     STATE SERVICE     VERSION
+21/tcp   open  ftp         vsftpd 2.3.4
+22/tcp   open  ssh         OpenSSH 4.7p1 Debian 8ubuntu1 (protocol 2.0)
+23/tcp   open  telnet      Linux telnetd
+25/tcp   open  smtp        Postfix smtpd
+53/tcp   open  domain      ISC BIND 9.4.2
+80/tcp   open  http        Apache httpd 2.2.8 ((Ubuntu) DAV/2)
+111/tcp  open  rpcbind     2 (RPC #100000)
+139/tcp  open  netbios-ssn Samba smbd 3.X - 4.X (workgroup: WORKGROUP)
+445/tcp  open  netbios-ssn Samba smbd 3.X - 4.X (workgroup: WORKGROUP)
+512/tcp  open  exec        netkit-rsh rexecd
+513/tcp  open  login?
+514/tcp  open  shell?
+1099/tcp open  java-rmi    GNU Classpath grmiregistry
+1524/tcp open  bindshell   Metasploitable root shell
+2049/tcp open  nfs         2-4 (RPC #100003)
+2121/tcp open  ftp         ProFTPD 1.3.1
+3306/tcp open  mysql       MySQL 5.0.51a-3ubuntu5
+5432/tcp open  postgresql  PostgreSQL DB 8.3.0 - 8.3.7
+5900/tcp open  vnc         VNC (protocol 3.3)
+6000/tcp open  X11         (access denied)
+6667/tcp open  irc         UnrealIRCd
+8009/tcp open  ajp13       Apache Jserv (Protocol v1.3)
+8180/tcp open  http        Apache Tomcat/Coyote JSP engine 1.1
+MAC Address: 00:0C:29:25:CE:4A (VMware)
+Service Info: Hosts:  metasploitable.localdomain, irc.Metasploitable.LAN; OSs: Unix, Linux; CPE: cpe:/o:linux:linux_kernel
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Wed Jul  1 22:54:38 2026 -- 1 IP address (1 host up) scanned in 151.08 seconds
 ```
 
 *   **Scan Diagnostics:**
@@ -266,11 +334,47 @@ This section documents the execution details, mechanics, and results for each st
     OS detection works by sending TCP and UDP packets to open and closed ports on the target host and analyzing the responses. The system examines parameters such as TCP Window Size, IP TTL, and TCP options to match them against a database of OS profiles. `--osscan-guess` improves the chances of a match if an exact signature isn't found.
 
 #### Screenshot Proof
-<<Insert OS detection screenshot>>
+![Operating System Detection](screenshots/05_os_scan.png)
 
 #### Raw Scan Output
 ```text
-<<Insert Nmap output>>
+# Nmap 7.99 scan initiated Wed Jul  1 23:01:05 2026 as: /usr/lib/nmap/nmap -O -oN os_scan.txt 192.168.153.129
+Nmap scan report for 192.168.153.129
+Host is up (0.0017s latency).
+Not shown: 977 closed tcp ports (reset)
+PORT     STATE SERVICE
+21/tcp   open  ftp
+22/tcp   open  ssh
+23/tcp   open  telnet
+25/tcp   open  smtp
+53/tcp   open  domain
+80/tcp   open  http
+111/tcp  open  rpcbind
+139/tcp  open  netbios-ssn
+445/tcp  open  microsoft-ds
+512/tcp  open  exec
+513/tcp  open  login
+514/tcp  open  shell
+1099/tcp open  rmiregistry
+1524/tcp open  ingreslock
+2049/tcp open  nfs
+2121/tcp open  ccproxy-ftp
+3306/tcp open  mysql
+5432/tcp open  postgresql
+5900/tcp open  vnc
+6000/tcp open  X11
+6667/tcp open  irc
+8009/tcp open  ajp13
+8180/tcp open  unknown
+MAC Address: 00:0C:29:25:CE:4A (VMware)
+Device type: general purpose
+Running: Linux 2.6.X
+OS CPE: cpe:/o:linux:linux_kernel:2.6
+OS details: Linux 2.6.9 - 2.6.33
+Network Distance: 1 hop
+
+OS detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Wed Jul  1 23:01:11 2026 -- 1 IP address (1 host up) scanned in 6.40 seconds
 ```
 
 *   **Scan Diagnostics:**
@@ -288,11 +392,145 @@ This section documents the execution details, mechanics, and results for each st
     The `-A` flag enables several scanning options simultaneously: OS detection, service version detection, traceroute, and default Nmap Scripting Engine (NSE) scripts. While informative, this scan produces a significant volume of network traffic and is easily detected by intrusion systems.
 
 #### Screenshot Proof
-<<Insert aggressive scan screenshot>>
+![Aggressive Security Scan](screenshots/06_aggressive_scan.png)
 
 #### Raw Scan Output
 ```text
-<<Insert Nmap output>>
+# Nmap 7.99 scan initiated Wed Jul  1 23:09:50 2026 as: /usr/lib/nmap/nmap -A -oN scans/aggressive_scan.txt 192.168.153.129
+Nmap scan report for 192.168.153.129
+Host is up (0.0026s latency).
+Not shown: 977 closed tcp ports (reset)
+PORT     STATE SERVICE     VERSION
+21/tcp   open  ftp         vsftpd 2.3.4
+|_ftp-anon: Anonymous FTP login allowed (FTP code 230)
+| ftp-syst: 
+|   STAT: 
+| FTP server status:
+|      Connected to 192.168.153.133
+|      Logged in as ftp
+|      TYPE: ASCII
+|      No session bandwidth limit
+|      Session timeout in seconds is 300
+|      Control connection is plain text
+|      Data connections will be plain text
+|      vsFTPd 2.3.4 - secure, fast, stable
+|_End of status
+22/tcp   open  ssh         OpenSSH 4.7p1 Debian 8ubuntu1 (protocol 2.0)
+| ssh-hostkey: 
+|   1024 60:0f:cf:e1:c0:5f:6a:74:d6:90:24:fa:c4:d5:6c:cd (DSA)
+|_  2048 56:56:24:0f:21:1d:de:a7:2b:ae:61:b1:24:3d:e8:f3 (RSA)
+23/tcp   open  telnet      Linux telnetd
+25/tcp   open  smtp        Postfix smtpd
+| sslv2: 
+|   SSLv2 supported
+|   ciphers: 
+|     SSL2_RC2_128_CBC_EXPORT40_WITH_MD5
+|     SSL2_RC4_128_EXPORT40_WITH_MD5
+|     SSL2_DES_192_EDE3_CBC_WITH_MD5
+|     SSL2_RC2_128_CBC_WITH_MD5
+|     SSL2_DES_64_CBC_WITH_MD5
+|_    SSL2_RC4_128_WITH_MD5
+|_smtp-commands: metasploitable.localdomain, PIPELINING, SIZE 10240000, VRFY, ETRN, STARTTLS, ENHANCEDSTATUSCODES, 8BITMIME, DSN
+| ssl-cert: Subject: commonName=ubuntu804-base.localdomain/organizationName=OCOSA/stateOrProvinceName=There is no such thing outside US/countryName=XX
+| Not valid before: 2010-03-17T14:07:45
+|_Not valid after:  2010-04-16T14:07:45
+53/tcp   open  domain      ISC BIND 9.4.2
+| dns-nsid: 
+|_  bind.version: 9.4.2
+80/tcp   open  http        Apache httpd 2.2.8 ((Ubuntu) DAV/2)
+|_http-title: Metasploitable2 - Linux
+|_http-server-header: Apache/2.2.8 (Ubuntu) DAV/2
+111/tcp  open  rpcbind     2 (RPC #100000)
+| rpcinfo: 
+|   program version    port/proto  service
+|   100000  2            111/tcp   rpcbind
+|   100000  2            111/udp   rpcbind
+|   100003  2,3,4       2049/tcp   nfs
+|   100003  2,3,4       2049/udp   nfs
+|   100005  1,2,3      32880/udp   mountd
+|   100005  1,2,3      55110/tcp   mountd
+|   100021  1,3,4      34908/udp   nlockmgr
+|   100021  1,3,4      40749/tcp   nlockmgr
+|   100024  1          35869/tcp   status
+|_  100024  1          43550/udp   status
+139/tcp  open  netbios-ssn Samba smbd 3.X - 4.X (workgroup: WORKGROUP)
+445/tcp  open  netbios-ssn Samba smbd 3.0.20-Debian (workgroup: WORKGROUP)
+512/tcp  open  exec        netkit-rsh rexecd
+513/tcp  open  login?
+514/tcp  open  shell?
+1099/tcp open  java-rmi    GNU Classpath grmiregistry
+1524/tcp open  bindshell   Metasploitable root shell
+2049/tcp open  nfs         2-4 (RPC #100003)
+2121/tcp open  ftp         ProFTPD 1.3.1
+3306/tcp open  mysql       MySQL 5.0.51a-3ubuntu5
+| mysql-info: 
+|   Protocol: 10
+|   Version: 5.0.51a-3ubuntu5
+|   Thread ID: 18
+|   Capabilities flags: 43564
+|   Some Capabilities: Support41Auth, SupportsCompression, ConnectWithDatabase, SwitchToSSLAfterHandshake, LongColumnFlag, SupportsTransactions, Speaks41ProtocolNew
+|   Status: Autocommit
+|_  Salt: e~k|MJk\m/B;D"{hxD(:
+5432/tcp open  postgresql  PostgreSQL DB 8.3.0 - 8.3.7
+| ssl-cert: Subject: commonName=ubuntu804-base.localdomain/organizationName=OCOSA/stateOrProvinceName=There is no such thing outside US/countryName=XX
+| Not valid before: 2010-03-17T14:07:45
+|_Not valid after:  2010-04-16T14:07:45
+|_ssl-date: 2026-07-01T17:42:34+00:00; -1s from scanner time.
+5900/tcp open  vnc         VNC (protocol 3.3)
+| vnc-info: 
+|   Protocol version: 3.3
+|   Security types: 
+|_    VNC Authentication (2)
+6000/tcp open  X11         (access denied)
+6667/tcp open  irc         UnrealIRCd
+| irc-info: 
+|   users: 1
+|   servers: 1
+|   lusers: 1
+|   lservers: 0
+|   server: irc.Metasploitable.LAN
+|   version: Unreal3.2.8.1. irc.Metasploitable.LAN 
+|   uptime: 0 days, 0:32:58
+|   source ident: nmap
+|   source host: 8E047007.576B8B80.FFFA6D49.IP
+|_  error: Closing Link: mtlvjvtty[192.168.153.133] (Quit: mtlvjvtty)
+8009/tcp open  ajp13       Apache Jserv (Protocol v1.3)
+|_ajp-methods: Failed to get a valid response for the OPTION request
+8180/tcp open  http        Apache Tomcat/Coyote JSP engine 1.1
+|_http-server-header: Apache-Coyote/1.1
+|_http-favicon: Apache Tomcat
+|_http-title: Apache Tomcat/5.5
+MAC Address: 00:0C:29:25:CE:4A (VMware)
+Device type: general purpose
+Running: Linux 2.6.X
+OS CPE: cpe:/o:linux:linux_kernel:2.6
+OS details: Linux 2.6.9 - 2.6.33
+Network Distance: 1 hop
+Service Info: Hosts:  metasploitable.localdomain, irc.Metasploitable.LAN; OSs: Unix, Linux; CPE: cpe:/o:linux:linux_kernel
+
+Host script results:
+| smb-os-discovery: 
+|   OS: Unix (Samba 3.0.20-Debian)
+|   Computer name: metasploitable
+|   NetBIOS computer name: 
+|   Domain name: localdomain
+|   FQDN: metasploitable.localdomain
+|_  System time: 2026-07-01T13:42:17-04:00
+|_smb2-time: Protocol negotiation failed (SMB2)
+|_clock-skew: mean: 1h19m59s, deviation: 2h18m34s, median: 0s
+| smb-security-mode: 
+|   account_used: <blank>
+|   authentication_level: user
+|   challenge_response: supported
+|_  message_signing: disabled (dangerous, but default)
+|_nbstat: NetBIOS name: METASPLOITABLE, NetBIOS user: <unknown>, NetBIOS MAC: <unknown> (unknown)
+
+TRACEROUTE
+HOP RTT     ADDRESS
+1   2.59 ms 192.168.153.129
+
+OS and Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Wed Jul  1 23:14:18 2026 -- 1 IP address (1 host up) scanned in 267.75 seconds
 ```
 
 *   **Scan Diagnostics:**
@@ -310,11 +548,48 @@ This section documents the execution details, mechanics, and results for each st
     By default, Nmap scans only the top 1,000 most common ports. This command scans the entire range of 65,535 TCP ports to ensure no active services are missed, which is critical for finding services hidden on high-numbered ports.
 
 #### Screenshot Proof
-<<Insert full port scan screenshot>>
+![Full Port Investigation](screenshots/07_allportscan.png)
 
 #### Raw Scan Output
 ```text
-<<Insert Nmap output>>
+# Nmap 7.99 scan initiated Wed Jul  1 23:16:49 2026 as: /usr/lib/nmap/nmap -p- -oN scans/all_ports.txt 192.168.153.129
+Nmap scan report for 192.168.153.129
+Host is up (0.0030s latency).
+Not shown: 65505 closed tcp ports (reset)
+PORT      STATE SERVICE
+21/tcp    open  ftp
+22/tcp    open  ssh
+23/tcp    open  telnet
+25/tcp    open  smtp
+53/tcp    open  domain
+80/tcp    open  http
+111/tcp   open  rpcbind
+139/tcp   open  netbios-ssn
+445/tcp   open  microsoft-ds
+512/tcp   open  exec
+513/tcp   open  login
+514/tcp   open  shell
+1099/tcp  open  rmiregistry
+1524/tcp  open  ingreslock
+2049/tcp  open  nfs
+2121/tcp  open  ccproxy-ftp
+3306/tcp  open  mysql
+3632/tcp  open  distccd
+5432/tcp  open  postgresql
+5900/tcp  open  vnc
+6000/tcp  open  X11
+6667/tcp  open  irc
+6697/tcp  open  ircs-u
+8009/tcp  open  ajp13
+8180/tcp  open  unknown
+8787/tcp  open  msgsrvr
+32873/tcp open  unknown
+35869/tcp open  unknown
+40749/tcp open  unknown
+55110/tcp open  unknown
+MAC Address: 00:0C:29:25:CE:4A (VMware)
+
+# Nmap done at Wed Jul  1 23:17:03 2026 -- 1 IP address (1 host up) scanned in 14.27 seconds
 ```
 
 *   **Scan Diagnostics:**
