@@ -102,7 +102,7 @@ PORT     STATE SERVICE     VERSION
 |_http-server-header: Apache-Coyote/1.1
 |_http-favicon: Apache Tomcat
 |_http-title: Apache Tomcat/5.5
-MAC Address: 00:0C:29:25:CE:4A (VMware)
+MAC Address: 00:0C:29:XX:XX:XX (VMware)
 Device type: general purpose
 Running: Linux 2.6.X
 OS CPE: cpe:/o:linux:linux_kernel:2.6

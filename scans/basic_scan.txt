@@ -26,6 +26,6 @@ PORT     STATE SERVICE
 6667/tcp open  irc
 8009/tcp open  ajp13
 8180/tcp open  unknown
-MAC Address: 00:0C:29:25:CE:4A (VMware)
+MAC Address: 00:0C:29:XX:XX:XX (VMware)
 
 # Nmap done at Wed Jul  1 22:47:14 2026 -- 1 IP address (1 host up) scanned in 4.90 seconds

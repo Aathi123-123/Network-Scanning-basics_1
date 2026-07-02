@@ -209,7 +209,7 @@ This section documents the execution details, mechanics, and results for each st
 # Nmap 7.99 scan initiated Wed Jul  1 22:44:55 2026 as: /usr/lib/nmap/nmap --privileged -sn -oN scans/host_discovery.txt 192.168.153.129
 Nmap scan report for 192.168.153.129
 Host is up (0.0022s latency).
-MAC Address: 00:0C:29:25:CE:4A (VMware)
+MAC Address: 00:0C:29:XX:XX:XX (VMware)
 # Nmap done at Wed Jul  1 22:44:59 2026 -- 1 IP address (1 host up) scanned in 4.65 seconds
 ```
 
@@ -260,7 +260,7 @@ PORT     STATE SERVICE
 6667/tcp open  irc
 8009/tcp open  ajp13
 8180/tcp open  unknown
-MAC Address: 00:0C:29:25:CE:4A (VMware)
+MAC Address: 00:0C:29:XX:XX:XX (VMware)
 
 # Nmap done at Wed Jul  1 22:47:14 2026 -- 1 IP address (1 host up) scanned in 4.90 seconds
 ```
@@ -312,7 +312,7 @@ PORT     STATE SERVICE     VERSION
 6667/tcp open  irc         UnrealIRCd
 8009/tcp open  ajp13       Apache Jserv (Protocol v1.3)
 8180/tcp open  http        Apache Tomcat/Coyote JSP engine 1.1
-MAC Address: 00:0C:29:25:CE:4A (VMware)
+MAC Address: 00:0C:29:XX:XX:XX (VMware)
 Service Info: Hosts:  metasploitable.localdomain, irc.Metasploitable.LAN; OSs: Unix, Linux; CPE: cpe:/o:linux:linux_kernel
 
 Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
@@ -366,7 +366,7 @@ PORT     STATE SERVICE
 6667/tcp open  irc
 8009/tcp open  ajp13
 8180/tcp open  unknown
-MAC Address: 00:0C:29:25:CE:4A (VMware)
+MAC Address: 00:0C:29:XX:XX:XX (VMware)
 Device type: general purpose
 Running: Linux 2.6.X
 OS CPE: cpe:/o:linux:linux_kernel:2.6
@@ -500,7 +500,7 @@ PORT     STATE SERVICE     VERSION
 |_http-server-header: Apache-Coyote/1.1
 |_http-favicon: Apache Tomcat
 |_http-title: Apache Tomcat/5.5
-MAC Address: 00:0C:29:25:CE:4A (VMware)
+MAC Address: 00:0C:29:XX:XX:XX (VMware)
 Device type: general purpose
 Running: Linux 2.6.X
 OS CPE: cpe:/o:linux:linux_kernel:2.6
@@ -587,7 +587,7 @@ PORT      STATE SERVICE
 35869/tcp open  unknown
 40749/tcp open  unknown
 55110/tcp open  unknown
-MAC Address: 00:0C:29:25:CE:4A (VMware)
+MAC Address: 00:0C:29:XX:XX:XX (VMware)
 
 # Nmap done at Wed Jul  1 23:17:03 2026 -- 1 IP address (1 host up) scanned in 14.27 seconds
 ```
